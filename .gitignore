@@ -1,0 +1,18 @@
+# Abaikan folder virtual environment (biar gak berat)
+venv/
+env/
+.env
+
+# Abaikan file cache Python (sampah sistem)
+__pycache__/
+*.pyc
+
+# Abaikan Dataset (Karena ukurannya GB-an, GitHub bakal nolak)
+dataset/
+
+# Abaikan file sistem Mac/Windows
+.DS_Store
+Thumbs.db
+
+# Abaikan
+model/*.h5

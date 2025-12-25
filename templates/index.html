@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrutiLens - AI Smart Fruit Classifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #16a34a, #15803d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-white to-green-100 min-h-screen text-gray-700">
+
+    <nav class="w-full py-6 px-4 md:px-12 flex justify-between items-center max-w-6xl mx-auto">
+        <div class="text-2xl font-bold tracking-tight text-gray-800">Fruti<span class="gradient-text">Lens</span></div>
+        <a href="#about" class="text-sm font-semibold text-green-700 hover:text-green-900 transition">Tentang & Arsitektur</a>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 pb-20 space-y-20">
+
+        <section class="flex justify-center items-center min-h-[80vh]">
+            <div class="glass-panel w-full rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-green-100">
+                
+                <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center border-b md:border-b-0 md:border-r border-gray-100 bg-white/50">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800 leading-tight">Kenali Buahmu dengan <span class="gradient-text">Kecerdasan Buatan</span></h1>
+                    <p class="text-gray-500 mb-8 leading-relaxed">Upload gambar buah apa saja. Algoritma CNN kami akan mendeteksi jenisnya dan menampilkan kandungan nutrisinya dalam hitungan detik.</p>
+
+                    <div id="drop-zone" class="border-2 border-dashed border-green-400/50 bg-green-50/50 rounded-2xl p-10 text-center hover:bg-green-100/50 transition-all duration-300 cursor-pointer relative group">
+                        <input type="file" id="file-input" class="hidden" accept="image/*">
+                        
+                        <div id="upload-placeholder" class="transform transition duration-300 group-hover:-translate-y-1">
+                            <div class="w-20 h-20 bg-white text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md group-hover:shadow-lg transition-all">
+                                <i class="fas fa-cloud-upload-alt text-3xl"></i>
+                            </div>
+                            <p class="text-gray-700 font-semibold text-lg">Drag & Drop atau Klik</p>
+                            <p class="text-xs text-gray-400 mt-2">Format: JPG, PNG, JPEG</p>
+                        </div>
+
+                        <img id="preview-img" class="hidden w-full h-64 object-cover rounded-xl shadow-lg mx-auto" src="" alt="Preview">
+                        
+                        <button id="remove-btn" class="hidden absolute top-3 right-3 bg-white text-red-500 rounded-full w-8 h-8 hover:bg-red-50 shadow-md transition items-center justify-center flex">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <button id="analyze-btn" class="mt-8 w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold py-4 px-6 rounded-xl shadow-lg shadow-green-200 transform transition active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed">
+                        <span id="btn-text" class="flex items-center justify-center text-lg"><i class="fas fa-search mr-2"></i> Analisis Sekarang</span>
+                        <span id="loading-spinner" class="hidden flex items-center justify-center text-lg"><i class="fas fa-circle-notch fa-spin mr-2"></i> Memproses...</span>
+                    </button>
+                </div>
+
+                <div class="w-full md:w-1/2 bg-white relative min-h-[500px]">
+                    <div id="result-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-300 p-8 text-center bg-gray-50/50">
+                        <i class="fas fa-microchip text-7xl mb-6 text-green-100 animate-pulse"></i>
+                        <p class="text-lg font-medium">Menunggu Input Gambar...</p>
+                        <p class="text-sm">Hasil analisis AI akan ditampilkan di sini.</p>
+                    </div>
+
+                    <div id="result-content" class="hidden h-full flex flex-col p-8 md:p-12 overflow-y-auto">
+                        <div class="flex items-center justify-between mb-8">
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-4 py-1.5 rounded-full tracking-wider">HASIL DETEKSI</span>
+                            <span id="confidence-score" class="text-gray-400 text-xs font-mono border border-gray-200 px-2 py-1 rounded">Akurasi: 0%</span>
+                        </div>
+
+                        <h2 id="fruit-name" class="text-5xl font-bold text-gray-800 mb-3 capitalize tracking-tight">Nama Buah</h2>
+                        <div class="w-24 h-1.5 bg-green-500 rounded-full mb-8"></div>
+
+                        <div class="space-y-5">
+                            <div class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-start">
+                                <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-xl mr-4 flex-shrink-0 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-fire-alt"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">Kalori</p>
+                                    <p id="fruit-cal" class="text-gray-800 font-semibold text-lg">0 kcal</p>
+                                </div>
+                            </div>
+
+                            <div class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-start">
+                                <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center text-xl mr-4 flex-shrink-0 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-capsules"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">Vitamin</p>
+                                    <p id="fruit-vit" class="text-gray-800 font-semibold text-lg">-</p>
+                                </div>
+                            </div>
+
+                            <div class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex items-start">
+                                <div class="w-12 h-12 rounded-full bg-yellow-50 text-yellow-600 flex items-center justify-center text-xl mr-4 flex-shrink-0 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-heartbeat"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">Manfaat</p>
+                                    <p id="fruit-benefit" class="text-gray-800 font-medium leading-relaxed">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="pt-10">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Tentang <span class="gradient-text">FrutiLens</span></h2>
+                <p class="text-gray-500 max-w-2xl mx-auto">Sebuah jembatan antara teknologi Computer Vision modern dan kesadaran gizi sehari-hari.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+                <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 hover:-translate-y-2 transition-transform duration-300">
+                    <div class="w-14 h-14 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center text-2xl mb-6">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Deskripsi Program</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        FrutiLens adalah aplikasi klasifikasi citra berbasis web yang menggunakan algoritma Deep Learning (CNN) untuk mengenali jenis buah dari gambar digital secara otomatis.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 hover:-translate-y-2 transition-transform duration-300">
+                    <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-6">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Tujuan</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Mendemonstrasikan penerapan teknologi kecerdasan buatan dalam kehidupan sehari-hari serta menyediakan alat edukasi instan mengenai nutrisi buah-buahan.
+                    </p>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-lg border border-gray-100 hover:-translate-y-2 transition-transform duration-300">
+                    <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mb-6">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Manfaat</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Memudahkan pengguna mengetahui profil vitamin dan kalori buah tanpa perlu mencari manual, serta mendorong gaya hidup sehat melalui teknologi.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 flex flex-col md:flex-row">
+                <div class="p-10 md:w-1/3 bg-gray-50 flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Arsitektur <span class="text-blue-600">CNN</span></h3>
+                    <p class="text-gray-500 text-sm mb-6 leading-relaxed">
+                        Model kami menggunakan <strong>Convolutional Neural Network</strong> dengan 3 layer konvolusi untuk mengekstraksi fitur unik (bentuk, tekstur, warna) dari setiap buah.
+                    </p>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i> Input Layer (150x150 px)</li>
+                        <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i> 3x Conv2D & MaxPool</li>
+                        <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i> Dropout (Mencegah Overfit)</li>
+                        <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i> Output Softmax (10 Kelas)</li>
+                    </ul>
+                </div>
+                
+                <div class="md:w-2/3 bg-white p-8 flex items-center justify-center relative">
+                    <img src="{{ url_for('static', filename='cnn_architecture.png') }}" 
+                         alt="Diagram Arsitektur CNN" 
+                         class="max-w-full h-auto rounded-lg shadow-sm hover:scale-105 transition-transform duration-500"
+                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'text-center p-10\'><i class=\'fas fa-image text-4xl text-gray-300 mb-3\'></i><p class=\'text-gray-400\'>Gambar cnn_architecture.png belum ada di folder static</p></div>'">
+                </div>
+            </div>
+            
+            <footer class="text-center text-gray-400 text-sm mt-20">
+                &copy; 2025 FrutiLens Project. Built with Flask & TensorFlow.
+            </footer>
+        </section>
+
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('preview-img');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const removeBtn = document.getElementById('remove-btn');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const btnText = document.getElementById('btn-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        
+        // Result Elements
+        const resultPlaceholder = document.getElementById('result-placeholder');
+        const resultContent = document.getElementById('result-content');
+        const fruitName = document.getElementById('fruit-name');
+        const confidenceScore = document.getElementById('confidence-score');
+        const fruitCal = document.getElementById('fruit-cal');
+        const fruitVit = document.getElementById('fruit-vit');
+        const fruitBenefit = document.getElementById('fruit-benefit');
+
+        let currentFile = null;
+
+        // Drag & Drop Handling
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('bg-green-100', 'border-green-500');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('bg-green-100', 'border-green-500');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('bg-green-100', 'border-green-500');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Mohon upload file gambar!');
+                return;
+            }
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                previewImg.classList.remove('hidden');
+                uploadPlaceholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentFile = null;
+            fileInput.value = '';
+            previewImg.classList.add('hidden');
+            uploadPlaceholder.classList.remove('hidden');
+            removeBtn.classList.add('hidden');
+            resultContent.classList.add('hidden');
+            resultPlaceholder.classList.remove('hidden');
+        });
+
+        // Analyze Function
+        analyzeBtn.addEventListener('click', async () => {
+            if (!currentFile) {
+                alert('Silakan pilih gambar terlebih dahulu!');
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            btnText.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('file', currentFile);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    fruitName.textContent = data.fruit;
+                    confidenceScore.textContent = `Akurasi: ${data.confidence}`;
+                    fruitCal.textContent = data.calories;
+                    fruitVit.textContent = data.vitamins;
+                    fruitBenefit.textContent = data.benefits;
+
+                    resultPlaceholder.classList.add('hidden');
+                    resultContent.classList.remove('hidden');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                console.error(error);
+                alert('Terjadi kesalahan koneksi.');
+            } finally {
+                analyzeBtn.disabled = false;
+                btnText.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
